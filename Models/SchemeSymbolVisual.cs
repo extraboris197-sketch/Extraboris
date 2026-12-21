@@ -18,6 +18,7 @@ namespace Electric2D.Models
         public string Designation { get; set; } = "";
         public string Label { get; set; } = "";
         public string Article { get; set; } = "";
+        public string Layer { get; set; } = LayerManager.DefaultLayer;
         public bool IsSelected { get; set; }
 
         public readonly List<SchemeWireVisual> ConnectedWires = new();

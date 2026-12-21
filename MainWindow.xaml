@@ -46,10 +46,34 @@
                 <ColumnDefinition Width="260"/>
             </Grid.ColumnDefinitions>
 
-            <DockPanel Grid.Column="0" LastChildFill="True">
-                <TextBlock DockPanel.Dock="Top" Text="Библиотека УГО" FontWeight="Bold" Margin="6"/>
-                <ListBox x:Name="PaletteList" DisplayMemberPath="Title" SelectionMode="Single"/>
-            </DockPanel>
+            <TabControl Grid.Column="0">
+                <TabItem Header="Библиотека УГО">
+                    <DockPanel LastChildFill="True">
+                        <TextBlock DockPanel.Dock="Top" Text="Библиотека УГО" FontWeight="Bold" Margin="6"/>
+                        <ListBox x:Name="PaletteList" DisplayMemberPath="Title" SelectionMode="Single"/>
+                    </DockPanel>
+                </TabItem>
+                <TabItem Header="Слои">
+                    <DockPanel LastChildFill="True">
+                        <TextBlock DockPanel.Dock="Top" Text="Слои схемы" FontWeight="Bold" Margin="6"/>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="6">
+                            <TextBlock Text="Новый слой:" Margin="0,0,0,2"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="NewLayerBox" Width="120" Margin="0,0,4,0"/>
+                                <Button Content="Добавить" Click="AddLayer_Click"/>
+                            </StackPanel>
+                            <Button Content="Удалить выбранный слой" Click="RemoveLayer_Click" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <ListBox x:Name="LayersList" Margin="6">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Visible, Mode=TwoWay}" Margin="2"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
 
             <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1">
                 <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
@@ -69,6 +93,8 @@
                     <TextBox x:Name="LabelBox" TextChanged="SymbolProps_Changed" Margin="0,0,0,8"/>
                     <TextBlock Text="Артикул/марка:"/>
                     <TextBox x:Name="ArticleBox" TextChanged="SymbolProps_Changed" Margin="0,0,0,8"/>
+                    <TextBlock Text="Слой:"/>
+                    <ComboBox x:Name="SymbolLayerCombo" DisplayMemberPath="Name" SelectionChanged="SymbolLayerCombo_Changed" Margin="0,0,0,8"/>
                 </StackPanel>
 
                 <StackPanel x:Name="WirePropsPanel" Visibility="Collapsed">
@@ -76,6 +102,8 @@
                     <ComboBox x:Name="WireKindCombo" SelectionChanged="WireProps_Changed" Margin="0,0,0,8"/>
                     <TextBlock Text="Маркировка:"/>
                     <TextBox x:Name="WireLabelBox" TextChanged="WireProps_Changed" Margin="0,0,0,8"/>
+                    <TextBlock Text="Слой:"/>
+                    <ComboBox x:Name="WireLayerCombo" DisplayMemberPath="Name" SelectionChanged="WireLayerCombo_Changed" Margin="0,0,0,8"/>
                 </StackPanel>
             </StackPanel>
         </Grid>

@@ -35,6 +35,7 @@ namespace Electric2D.Models
 
         public WireKind Kind { get; set; } = WireKind.Custom;
         public string WireLabel { get; set; } = "";
+        public string Layer { get; set; } = LayerManager.DefaultLayer;
         public bool IsSelected { get; set; }
 
         private Point[] _points = Array.Empty<Point>();

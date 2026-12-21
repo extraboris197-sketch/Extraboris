@@ -24,6 +24,7 @@ namespace Electric2D.Controls
 
         public CanvasMode Mode { get; private set; } = CanvasMode.Select;
         public UndoService Undo { get; } = new();
+        public LayerManager Layers { get; } = new();
 
         public event Action<object?>? SelectionChanged;
         public event Action<string>? StatusChanged;
@@ -50,6 +51,22 @@ namespace Electric2D.Controls
             Focusable = true;
             Width = 4000;
             Height = 3000;
+            Layers.Changed += ApplyLayerVisibility;
+        }
+
+        /// <summary>Пересчитывает видимость всех символов и проводов по
+        /// текущему состоянию слоёв. Вызывается при переключении видимости
+        /// слоя в панели слоёв, при добавлении/загрузке элементов и при
+        /// смене слоя у конкретного элемента через панель свойств. Скрытие
+        /// через Visibility.Collapsed также автоматически убирает элемент
+        /// из хит-тестирования (клики/перетаскивание), так что отдельно
+        /// блокировать взаимодействие со скрытыми элементами не требуется.</summary>
+        public void ApplyLayerVisibility()
+        {
+            foreach (var s in _symbols)
+                s.Visibility = Layers.IsVisible(s.Layer) ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var w in _wires)
+                w.Visibility = Layers.IsVisible(w.Layer) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         public IReadOnlyList<SchemeSymbolVisual> Symbols => _symbols;
@@ -109,6 +126,7 @@ namespace Electric2D.Controls
                 Children.Add(visual);
                 _symbols.Add(visual);
                 HookSymbolEvents(visual);
+                visual.Visibility = Layers.IsVisible(visual.Layer) ? Visibility.Visible : Visibility.Collapsed;
                 SceneChanged?.Invoke();
             }
             void UndoAdd()
@@ -231,6 +249,7 @@ namespace Electric2D.Controls
                 _wireStartItem?.ConnectedWires.Add(wire);
                 endItem?.ConnectedWires.Add(wire);
                 wire.RefreshGeometry();
+                wire.Visibility = Layers.IsVisible(wire.Layer) ? Visibility.Visible : Visibility.Collapsed;
                 SceneChanged?.Invoke();
             }
             void UndoAdd()
@@ -391,15 +410,22 @@ namespace Electric2D.Controls
             end?.ConnectedWires.Add(wire);
             wire.MouseLeftButtonDown += (s, e) => { Select(wire); e.Handled = true; };
             wire.RefreshGeometry();
+            wire.Visibility = Layers.IsVisible(wire.Layer) ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        public void ClearAll()
+        /// <summary>Очищает холст. resetLayers=true (по умолчанию) также
+        /// сбрасывает слои к стандартному набору — используется при
+        /// "Новый проект"; при загрузке файла ProjectService сам вызывает
+        /// это с resetLayers=false и затем восстанавливает слои из файла.</summary>
+        public void ClearAll(bool resetLayers = true)
         {
             Children.Clear();
             _symbols.Clear();
             _wires.Clear();
             Undo.Clear();
             Select(null);
+            if (resetLayers)
+                Layers.FromList(new List<(string, bool)>());
         }
     }
 

@@ -26,6 +26,8 @@ namespace Electric2D.Services
             for (int i = 0; i < symbols.Count; i++) indexOf[symbols[i]] = i;
 
             var data = new ProjectFile { Meta = meta };
+            foreach (var (name, visible) in canvas.Layers.ToList())
+                data.Layers.Add(new LayerDto { Name = name, Visible = visible });
             foreach (var s in symbols)
             {
                 data.Symbols.Add(new SymbolDto
@@ -37,6 +39,7 @@ namespace Electric2D.Services
                     Designation = s.Designation,
                     Label = s.Label,
                     Article = s.Article,
+                    Layer = s.Layer,
                 });
             }
             foreach (var w in canvas.Wires)
@@ -50,6 +53,7 @@ namespace Electric2D.Services
                     Waypoints = w.Waypoints.Select(p => new[] { p.X, p.Y }).ToList(),
                     Kind = w.Kind.ToString(),
                     Label = w.WireLabel,
+                    Layer = w.Layer,
                 });
             }
 
@@ -63,7 +67,9 @@ namespace Electric2D.Services
             var data = JsonSerializer.Deserialize<ProjectFile>(json, JsonOptions)
                        ?? new ProjectFile();
 
-            canvas.ClearAll();
+            canvas.ClearAll(resetLayers: false);
+            canvas.Layers.FromList(data.Layers.Select(l => (l.Name, l.Visible)).ToList());
+
             var symbols = new List<SchemeSymbolVisual>();
             foreach (var sd in data.Symbols)
             {
@@ -74,6 +80,7 @@ namespace Electric2D.Services
                 visual.Designation = sd.Designation;
                 visual.Label = sd.Label;
                 visual.Article = sd.Article;
+                visual.Layer = string.IsNullOrEmpty(sd.Layer) ? LayerManager.DefaultLayer : sd.Layer;
                 symbols.Add(visual);
             }
 
@@ -90,10 +97,12 @@ namespace Electric2D.Services
                     Waypoints = wd.Waypoints.Select(p => new Point(p[0], p[1])).ToList(),
                     Kind = System.Enum.TryParse<WireKind>(wd.Kind, out var k) ? k : WireKind.Custom,
                     WireLabel = wd.Label,
+                    Layer = string.IsNullOrEmpty(wd.Layer) ? LayerManager.DefaultLayer : wd.Layer,
                 };
                 canvas.AddWireDirect(wire, start, end);
             }
 
+            canvas.ApplyLayerVisibility();
             canvas.InvalidateVisual();
             return data.Meta;
         }

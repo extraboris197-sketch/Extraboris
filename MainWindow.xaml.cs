@@ -33,6 +33,10 @@ namespace Electric2D
 
             WireKindCombo.ItemsSource = Enum.GetValues(typeof(WireKind));
 
+            LayersList.ItemsSource = Canvas.Layers.Layers;
+            SymbolLayerCombo.ItemsSource = Canvas.Layers.Layers;
+            WireLayerCombo.ItemsSource = Canvas.Layers.Layers;
+
             Canvas.SelectionChanged += OnCanvasSelectionChanged;
             Canvas.StatusChanged += msg => StatusText.Text = msg;
 
@@ -74,6 +78,7 @@ namespace Electric2D
                 DesignationBox.Text = sym.Designation;
                 LabelBox.Text = sym.Label;
                 ArticleBox.Text = sym.Article;
+                SymbolLayerCombo.SelectedItem = Canvas.Layers.Layers.FirstOrDefault(l => l.Name == sym.Layer);
             }
             else if (selected is SchemeWireVisual wire)
             {
@@ -82,6 +87,7 @@ namespace Electric2D
                 WirePropsPanel.Visibility = Visibility.Visible;
                 WireKindCombo.SelectedItem = wire.Kind;
                 WireLabelBox.Text = wire.WireLabel;
+                WireLayerCombo.SelectedItem = Canvas.Layers.Layers.FirstOrDefault(l => l.Name == wire.Layer);
             }
             else
             {
@@ -109,6 +115,57 @@ namespace Electric2D
             if (WireKindCombo.SelectedItem is WireKind kind) wire.Kind = kind;
             wire.WireLabel = WireLabelBox.Text;
             wire.InvalidateVisual();
+        }
+
+        private void SymbolLayerCombo_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressPropsEvents) return;
+            if (Canvas.Selected is not SchemeSymbolVisual sym) return;
+            if (SymbolLayerCombo.SelectedItem is LayerInfo layer)
+            {
+                sym.Layer = layer.Name;
+                Canvas.ApplyLayerVisibility();
+            }
+        }
+
+        private void WireLayerCombo_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressPropsEvents) return;
+            if (Canvas.Selected is not SchemeWireVisual wire) return;
+            if (WireLayerCombo.SelectedItem is LayerInfo layer)
+            {
+                wire.Layer = layer.Name;
+                Canvas.ApplyLayerVisibility();
+            }
+        }
+
+        // --- панель слоёв ---------------------------------------------------
+        private void AddLayer_Click(object sender, RoutedEventArgs e)
+        {
+            var name = NewLayerBox.Text.Trim();
+            if (string.IsNullOrEmpty(name)) return;
+            if (Canvas.Layers.AddLayer(name))
+                NewLayerBox.Clear();
+            else
+                MessageBox.Show(this, "Слой с таким именем уже существует, либо имя пустое.",
+                    "Слои", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void RemoveLayer_Click(object sender, RoutedEventArgs e)
+        {
+            if (LayersList.SelectedItem is not LayerInfo layer)
+            {
+                MessageBox.Show(this, "Сначала выберите слой в списке.", "Слои",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (layer.Name == LayerManager.DefaultLayer)
+            {
+                MessageBox.Show(this, "Слой \"Основной\" нельзя удалить — это слой по умолчанию.",
+                    "Слои", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            Canvas.Layers.RemoveLayer(layer.Name);
         }
 
         // --- тулбар -----------------------------------------------------------
