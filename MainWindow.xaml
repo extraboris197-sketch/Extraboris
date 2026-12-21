@@ -1,0 +1,83 @@
+<Window x:Class="Electric2D.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:Electric2D.Controls"
+        Title="Electric2D — редактор электрических схем" Height="820" Width="1360">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Новый проект" InputGestureText="Ctrl+N" Click="NewProject_Click"/>
+                <MenuItem Header="Открыть…" InputGestureText="Ctrl+O" Click="OpenProject_Click"/>
+                <MenuItem Header="Сохранить" InputGestureText="Ctrl+S" Click="SaveProject_Click"/>
+                <MenuItem Header="Сохранить как…" Click="SaveProjectAs_Click"/>
+                <Separator/>
+                <MenuItem Header="Экспорт">
+                    <MenuItem Header="В PNG…" Click="ExportPng_Click"/>
+                    <MenuItem Header="В XPS (для печати/в PDF через 'Microsoft Print to PDF')…" Click="ExportXps_Click"/>
+                </MenuItem>
+                <MenuItem Header="Печать…" InputGestureText="Ctrl+P" Click="Print_Click"/>
+                <Separator/>
+                <MenuItem Header="Выход" Click="Quit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Правка">
+                <MenuItem Header="Отменить" InputGestureText="Ctrl+Z" Click="Undo_Click"/>
+                <MenuItem Header="Повторить" InputGestureText="Ctrl+Y" Click="Redo_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <ToolBar DockPanel.Dock="Top">
+            <ToggleButton x:Name="SelectModeButton" IsChecked="True" Click="SelectMode_Click" Content="Выбор"/>
+            <ToggleButton x:Name="WireModeButton" Click="WireMode_Click" Content="Провод"/>
+            <Separator/>
+            <Button Content="Удалить" Click="Delete_Click"/>
+            <Button Content="Повернуть (R)" Click="Rotate_Click"/>
+        </ToolBar>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Готово"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="260"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0" LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top" Text="Библиотека УГО" FontWeight="Bold" Margin="6"/>
+                <ListBox x:Name="PaletteList" DisplayMemberPath="Title" SelectionMode="Single"/>
+            </DockPanel>
+
+            <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1">
+                <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <ctrl:SchemeCanvas x:Name="Canvas"
+                                       MouseLeftButtonDown="Canvas_ClickForPlacement"/>
+                </ScrollViewer>
+            </Border>
+
+            <StackPanel Grid.Column="2" Margin="8">
+                <TextBlock Text="Свойства элемента" FontWeight="Bold" Margin="0,0,0,8"/>
+                <TextBlock x:Name="PropTitle" Text="Нет выделенного элемента" Margin="0,0,0,8" TextWrapping="Wrap"/>
+
+                <StackPanel x:Name="SymbolPropsPanel" Visibility="Collapsed">
+                    <TextBlock Text="Поз. обозначение:"/>
+                    <TextBox x:Name="DesignationBox" TextChanged="SymbolProps_Changed" Margin="0,0,0,8"/>
+                    <TextBlock Text="Параметр/номинал:"/>
+                    <TextBox x:Name="LabelBox" TextChanged="SymbolProps_Changed" Margin="0,0,0,8"/>
+                    <TextBlock Text="Артикул/марка:"/>
+                    <TextBox x:Name="ArticleBox" TextChanged="SymbolProps_Changed" Margin="0,0,0,8"/>
+                </StackPanel>
+
+                <StackPanel x:Name="WirePropsPanel" Visibility="Collapsed">
+                    <TextBlock Text="Тип проводника:"/>
+                    <ComboBox x:Name="WireKindCombo" SelectionChanged="WireProps_Changed" Margin="0,0,0,8"/>
+                    <TextBlock Text="Маркировка:"/>
+                    <TextBox x:Name="WireLabelBox" TextChanged="WireProps_Changed" Margin="0,0,0,8"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

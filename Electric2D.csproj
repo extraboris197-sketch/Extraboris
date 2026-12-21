@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Electric2D</AssemblyName>
+    <RootNamespace>Electric2D</RootNamespace>
+    <ApplicationIcon></ApplicationIcon>
+    <!-- Публикация единым файлом под Windows x64, см. README -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Нужны для экспорта в XPS (встроено в .NET, NuGet не требуется) -->
+    <Reference Include="ReachFramework" />
+    <Reference Include="System.Printing" />
+  </ItemGroup>
+
+</Project>
